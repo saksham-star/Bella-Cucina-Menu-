@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bella Cucina - Build Your Order</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Georgia', 'Times New Roman', serif;
+      background: #f8f6f3;
+      color: #2c2c2c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .app-wrapper {
+      width: 100%;
+      height: 100%;
+      overflow-auto;
+      background: #f8f6f3;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 48px 24px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 48px;
+      padding-bottom: 32px;
+      border-bottom: 2px solid #d4a574;
+    }
+
+    .restaurant-name {
+      font-size: 48px;
+      font-weight: bold;
+      color: #8b4513;
+      margin: 0 0 8px 0;
+      letter-spacing: 2px;
+    }
+
+    .tagline {
+      font-size: 18px;
+      color: #6b5d4f;
+      font-style: italic;
+      margin: 0;
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .menu-section {
+      background: white;
+      border-radius: 12px;
+      padding: 32px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    .category {
+      margin-bottom: 48px;
+    }
+
+    .category:last-child {
+      margin-bottom: 0;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #f0ebe5;
+    }
+
+    .category-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-right: 16px;
+    }
+
+    .category-icon.appetisers {
+      background: #fff3e0;
+      color: #e65100;
+    }
+
+    .category-icon.pastas {
+      background: #fff9c4;
+      color: #f57f17;
+    }
+
+    .category-icon.desserts {
+      background: #fce4ec;
+      color: #c2185b;
+    }
+
+    .category-title {
+      font-size: 28px;
+      font-weight: bold;
+      color: #2c2c2c;
+      margin: 0;
+    }
+
+    .menu-item {
+      background: #fafafa;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 16px;
+      border-left: 4px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .menu-item.appetisers {
+      border-left-color: #e65100;
+    }
+
+    .menu-item.pastas {
+      border-left-color: #f57f17;
+    }
+
+    .menu-item.desserts {
+      border-left-color: #c2185b;
+    }
+
+    .menu-item:hover {
+      background: #f5f5f5;
+      transform: translateX(4px);
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 8px;
+    }
+
+    .item-name {
+      font-size: 20px;
+      font-weight: bold;
+      color: #2c2c2c;
+      margin: 0;
+    }
+
+    .item-price {
+      font-size: 18px;
+      font-weight: bold;
+      color: #8b4513;
+      white-space: nowrap;
+      margin-left: 16px;
+    }
+
+    .item-description {
+      font-size: 14px;
+      color: #666;
+      margin: 0 0 12px 0;
+      line-height: 1.5;
+    }
+
+    .add-ons-section {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #ddd;
+    }
+
+    .add-ons-label {
+      font-size: 13px;
+      font-weight: bold;
+      color: #666;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .add-on-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .add-on-checkbox {
+      display: flex;
+      align-items: center;
+      padding: 6px 12px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 13px;
+    }
+
+    .add-on-checkbox:hover {
+      border-color: #8b4513;
+      background: #fef5ed;
+    }
+
+    .add-on-checkbox input {
+      margin-right: 6px;
+      cursor: pointer;
+    }
+
+    .add-to-order-btn {
+      width: 100%;
+      padding: 12px;
+      background: #8b4513;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Georgia', 'Times New Roman', serif;
+    }
+
+    .add-to-order-btn:hover {
+      background: #6d3610;
+      transform: translateY(-1px);
+    }
+
+    .add-to-order-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .cart-section {
+      position: sticky;
+      top: 24px;
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+    }
+
+    .cart-header {
+      font-size: 24px;
+      font-weight: bold;
+      color: #2c2c2c;
+      margin: 0 0 20px 0;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #f0ebe5;
+    }
+
+    .cart-empty {
+      text-align: center;
+      color: #999;
+      padding: 32px 16px;
+      font-style: italic;
+    }
+
+    .cart-items {
+      margin-bottom: 20px;
+    }
+
+    .cart-item {
+      background: #fafafa;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .cart-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 8px;
+    }
+
+    .cart-item-name {
+      font-size: 16px;
+      font-weight: bold;
+      color: #2c2c2c;
+      flex: 1;
+    }
+
+    .cart-item-price {
+      font-size: 16px;
+      font-weight: bold;
+      color: #8b4513;
+      margin-left: 12px;
+    }
+
+    .cart-item-addons {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 8px;
+      padding-left: 12px;
+      border-left: 2px solid #ddd;
+    }
+
+    .remove-item-btn {
+      width: 100%;
+      padding: 8px;
+      background: #d32f2f;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+
+    .remove-item-btn:hover {
+      background: #b71c1c;
+    }
+
+    .cart-total {
+      padding-top: 16px;
+      border-top: 2px solid #d4a574;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cart-total-label {
+      font-size: 20px;
+      font-weight: bold;
+      color: #2c2c2c;
+    }
+
+    .cart-total-amount {
+      font-size: 24px;
+      font-weight: bold;
+      color: #8b4513;
+    }
+
+    .loading-indicator {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid #fff;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      margin-left: 8px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 968px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+
+      .cart-section {
+        position: relative;
+        top: 0;
+        max-height: none;
+      }
+
+      .restaurant-name {
+        font-size: 36px;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-wrapper">
+   <div class="container">
+    <div class="header">
+     <h1 class="restaurant-name" id="restaurant-name">Bella Cucina</h1>
+     <p class="tagline" id="tagline">Authentic Italian Dining</p>
+    </div>
+    <div class="main-content">
+     <div class="menu-section"><!-- Appetisers -->
+      <div class="category">
+       <div class="category-header">
+        <div class="category-icon appetisers">
+         🥗
+        </div>
+        <h2 class="category-title">Appetisers</h2>
+       </div>
+       <div class="menu-item appetisers" data-item="bruschetta">
+        <div class="item-header">
+         <h3 class="item-name">Bruschetta Classica</h3><span class="item-price">$8</span>
+        </div>
+        <p class="item-description">Toasted bread topped with fresh tomatoes, basil, and extra virgin olive oil</p><button class="add-to-order-btn" onclick="addToOrder('Bruschetta Classica', 'appetisers', 8, [])">Add to Order</button>
+       </div>
+       <div class="menu-item appetisers" data-item="caprese">
+        <div class="item-header">
+         <h3 class="item-name">Caprese Salad</h3><span class="item-price">$10</span>
+        </div>
+        <p class="item-description">Fresh mozzarella, heirloom tomatoes, and basil drizzled with balsamic glaze</p><button class="add-to-order-btn" onclick="addToOrder('Caprese Salad', 'appetisers', 10, [])">Add to Order</button>
+       </div>
+       <div class="menu-item appetisers" data-item="arancini">
+        <div class="item-header">
+         <h3 class="item-name">Arancini</h3><span class="item-price">$12</span>
+        </div>
+        <p class="item-description">Crispy risotto balls filled with mozzarella and served with marinara sauce</p><button class="add-to-order-btn" onclick="addToOrder('Arancini', 'appetisers', 12, [])">Add to Order</button>
+       </div>
+      </div><!-- Pastas -->
+      <div class="category">
+       <div class="category-header">
+        <div class="category-icon pastas">
+         🍝
+        </div>
+        <h2 class="category-title">Pastas</h2>
+       </div>
+       <div class="menu-item pastas" data-item="carbonara">
+        <div class="item-header">
+         <h3 class="item-name">Spaghetti Carbonara</h3><span class="item-price">$14</span>
+        </div>
+        <p class="item-description">Classic Roman pasta with eggs, pecorino cheese, and black pepper</p>
+        <div class="add-ons-section"><span class="add-ons-label">Protein Add-ons (+$4 each)</span>
+         <div class="add-on-options" id="carbonara-addons"><label class="add-on-checkbox"> <input type="checkbox" value="Grilled Chicken"> Grilled Chicken </label> <label class="add-on-checkbox"> <input type="checkbox" value="Italian Sausage"> Italian Sausage </label> <label class="add-on-checkbox"> <input type="checkbox" value="Shrimp"> Shrimp </label>
+         </div>
+        </div><button class="add-to-order-btn" onclick="addPastaToOrder('Spaghetti Carbonara', 14, 'carbonara-addons')">Add to Order</button>
+       </div>
+       <div class="menu-item pastas" data-item="penne-arrabiata">
+        <div class="item-header">
+         <h3 class="item-name">Penne Arrabiata</h3><span class="item-price">$15</span>
+        </div>
+        <p class="item-description">Penne pasta in a spicy tomato sauce with garlic and red chili flakes</p>
+        <div class="add-ons-section"><span class="add-ons-label">Protein Add-ons (+$4 each)</span>
+         <div class="add-on-options" id="arrabiata-addons"><label class="add-on-checkbox"> <input type="checkbox" value="Grilled Chicken"> Grilled Chicken </label> <label class="add-on-checkbox"> <input type="checkbox" value="Italian Sausage"> Italian Sausage </label> <label class="add-on-checkbox"> <input type="checkbox" value="Shrimp"> Shrimp </label>
+         </div>
+        </div><button class="add-to-order-btn" onclick="addPastaToOrder('Penne Arrabiata', 15, 'arrabiata-addons')">Add to Order</button>
+       </div>
+       <div class="menu-item pastas" data-item="fettuccine">
+        <div class="item-header">
+         <h3 class="item-name">Fettuccine Alfredo</h3><span class="item-price">$16</span>
+        </div>
+        <p class="item-description">Creamy parmesan sauce tossed with fresh fettuccine pasta</p>
+        <div class="add-ons-section"><span class="add-ons-label">Protein Add-ons (+$4 each)</span>
+         <div class="add-on-options" id="alfredo-addons"><label class="add-on-checkbox"> <input type="checkbox" value="Grilled Chicken"> Grilled Chicken </label> <label class="add-on-checkbox"> <input type="checkbox" value="Italian Sausage"> Italian Sausage </label> <label class="add-on-checkbox"> <input type="checkbox" value="Shrimp"> Shrimp </label>
+         </div>
+        </div><button class="add-to-order-btn" onclick="addPastaToOrder('Fettuccine Alfredo', 16, 'alfredo-addons')">Add to Order</button>
+       </div>
+       <div class="menu-item pastas" data-item="lasagna">
+        <div class="item-header">
+         <h3 class="item-name">Lasagna al Forno</h3><span class="item-price">$18</span>
+        </div>
+        <p class="item-description">Layers of pasta, meat sauce, béchamel, and melted mozzarella</p><button class="add-to-order-btn" onclick="addToOrder('Lasagna al Forno', 'pastas', 18, [])">Add to Order</button>
+       </div>
+      </div><!-- Desserts -->
+      <div class="category">
+       <div class="category-header">
+        <div class="category-icon desserts">
+         🍰
+        </div>
+        <h2 class="category-title">Desserts</h2>
+       </div>
+       <div class="menu-item desserts" data-item="tiramisu">
+        <div class="item-header">
+         <h3 class="item-name">Tiramisu</h3><span class="item-price">$8</span>
+        </div>
+        <p class="item-description">Classic Italian dessert with espresso-soaked ladyfingers and mascarpone cream</p><button class="add-to-order-btn" onclick="addToOrder('Tiramisu', 'desserts', 8, [])">Add to Order</button>
+       </div>
+       <div class="menu-item desserts" data-item="panna-cotta">
+        <div class="item-header">
+         <h3 class="item-name">Panna Cotta</h3><span class="item-price">$7</span>
+        </div>
+        <p class="item-description">Silky vanilla cream pudding topped with berry compote</p><button class="add-to-order-btn" onclick="addToOrder('Panna Cotta', 'desserts', 7, [])">Add to Order</button>
+       </div>
+       <div class="menu-item desserts" data-item="cannoli">
+        <div class="item-header">
+         <h3 class="item-name">Cannoli Siciliani</h3><span class="item-price">$9</span>
+        </div>
+        <p class="item-description">Crispy pastry shells filled with sweet ricotta and chocolate chips</p><button class="add-to-order-btn" onclick="addToOrder('Cannoli Siciliani', 'desserts', 9, [])">Add to Order</button>
+       </div>
+       <div class="menu-item desserts" data-item="gelato">
+        <div class="item-header">
+         <h3 class="item-name">Artisan Gelato</h3><span class="item-price">$6</span>
+        </div>
+        <p class="item-description">Three scoops of authentic Italian gelato (vanilla, chocolate, pistachio)</p><button class="add-to-order-btn" onclick="addToOrder('Artisan Gelato', 'desserts', 6, [])">Add to Order</button>
+       </div>
+      </div>
+     </div>
+     <div class="cart-section">
+      <h2 class="cart-header" id="cart-title">Your Order</h2>
+      <div id="cart-content">
+       <div class="cart-empty" id="empty-cart-message">
+        Your order is empty. Start adding items!
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      restaurant_name: "Bella Cucina",
+      tagline: "Authentic Italian Dining",
+      cart_title: "Your Order",
+      empty_cart_message: "Your order is empty. Start adding items!",
+      background_color: "#f8f6f3",
+      surface_color: "#ffffff",
+      text_color: "#2c2c2c",
+      primary_action_color: "#8b4513",
+      secondary_action_color: "#d4a574"
+    };
+
+    let currentOrders = [];
+    let isLoading = false;
+
+    const dataHandler = {
+      onDataChanged(data) {
+        currentOrders = data;
+        renderCart();
+      }
+    };
+
+    async function initializeApp() {
+      const initResult = await window.dataSdk.init(dataHandler);
+      if (!initResult.isOk) {
+        console.error("Failed to initialize data SDK");
+      }
+    }
+
+    async function addToOrder(itemName, category, basePrice, addOns) {
+      if (isLoading) return;
+      if (currentOrders.length >= 999) {
+        showMessage("Maximum limit of 999 items reached. Please remove some items first.");
+        return;
+      }
+
+      isLoading = true;
+      const button = event.target;
+      const originalText = button.textContent;
+      button.disabled = true;
+      button.innerHTML = 'Adding...<span class="loading-indicator"></span>';
+
+      const orderItem = {
+        item_name: itemName,
+        category: category,
+        base_price: basePrice,
+        add_ons: addOns.join(", "),
+        total_price: basePrice + (addOns.length * 4),
+        timestamp: new Date().toISOString()
+      };
+
+      const result = await window.dataSdk.create(orderItem);
+      
+      isLoading = false;
+      button.disabled = false;
+      button.textContent = originalText;
+
+      if (!result.isOk) {
+        showMessage("Failed to add item to order. Please try again.");
+      }
+    }
+
+    function addPastaToOrder(itemName, basePrice, addonsId) {
+      const addonsContainer = document.getElementById(addonsId);
+      const checkedBoxes = addonsContainer.querySelectorAll('input[type="checkbox"]:checked');
+      const selectedAddons = Array.from(checkedBoxes).map(cb => cb.value);
+      
+      addToOrder(itemName, 'pastas', basePrice, selectedAddons);
+      
+      checkedBoxes.forEach(cb => cb.checked = false);
+    }
+
+    async function removeFromOrder(order) {
+      if (isLoading) return;
+
+      isLoading = true;
+      const button = event.target;
+      const originalText = button.textContent;
+      button.disabled = true;
+      button.innerHTML = 'Removing...<span class="loading-indicator"></span>';
+
+      const result = await window.dataSdk.delete(order);
+      
+      isLoading = false;
+      button.disabled = false;
+      button.textContent = originalText;
+
+      if (!result.isOk) {
+        showMessage("Failed to remove item. Please try again.");
+      }
+    }
+
+    function renderCart() {
+      const cartContent = document.getElementById('cart-content');
+      const emptyMessage = document.getElementById('empty-cart-message');
+
+      if (currentOrders.length === 0) {
+        cartContent.innerHTML = `<div class="cart-empty" id="empty-cart-message">${window.elementSdk?.config?.empty_cart_message || defaultConfig.empty_cart_message}</div>`;
+        return;
+      }
+
+      const totalAmount = currentOrders.reduce((sum, order) => sum + order.total_price, 0);
+
+      cartContent.innerHTML = `
+        <div class="cart-items">
+          ${currentOrders.map(order => `
+            <div class="cart-item">
+              <div class="cart-item-header">
+                <div class="cart-item-name">${order.item_name}</div>
+                <div class="cart-item-price">$${order.total_price.toFixed(2)}</div>
+              </div>
+              ${order.add_ons ? `<div class="cart-item-addons">+ ${order.add_ons}</div>` : ''}
+              <button class="remove-item-btn" onclick='removeFromOrder(${JSON.stringify(order)})'>Remove</button>
+            </div>
+          `).join('')}
+        </div>
+        <div class="cart-total">
+          <div class="cart-total-label">Total</div>
+          <div class="cart-total-amount">$${totalAmount.toFixed(2)}</div>
+        </div>
+      `;
+    }
+
+    function showMessage(message) {
+      const messageDiv = document.createElement('div');
+      messageDiv.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#d32f2f;color:white;padding:16px 24px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.3);z-index:1000;font-size:14px;';
+      messageDiv.textContent = message;
+      document.body.appendChild(messageDiv);
+      setTimeout(() => messageDiv.remove(), 3000);
+    }
+
+    async function onConfigChange(config) {
+      document.getElementById('restaurant-name').textContent = config.restaurant_name || defaultConfig.restaurant_name;
+      document.getElementById('tagline').textContent = config.tagline || defaultConfig.tagline;
+      document.getElementById('cart-title').textContent = config.cart_title || defaultConfig.cart_title;
+
+      const backgroundColor = config.background_color || defaultConfig.background_color;
+      const surfaceColor = config.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                config.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["restaurant_name", config.restaurant_name || defaultConfig.restaurant_name],
+          ["tagline", config.tagline || defaultConfig.tagline],
+          ["cart_title", config.cart_title || defaultConfig.cart_title],
+          ["empty_cart_message", config.empty_cart_message || defaultConfig.empty_cart_message]
+        ])
+      });
+    }
+
+    initializeApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b6c2e8555336e29',t:'MTc2NzIwOTMyNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
